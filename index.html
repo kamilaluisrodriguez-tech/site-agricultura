@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroClima • Notícias, Plantio e Clima</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:wght@700&amp;display=swap');
+        
+        :root {
+            --primary: #166534;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .title-font {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        .agro-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .agro-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .section-title {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 60%;
+            height: 3px;
+            background: linear-gradient(to right, #166534, #4ade80);
+            border-radius: 9999px;
+        }
+
+        .weather-card {
+            transition: all 0.3s ease;
+        }
+
+        .nav-active {
+            color: #166534;
+            font-weight: 600;
+        }
+
+        .modal {
+            animation: modalPop 0.3s ease forwards;
+        }
+
+        @keyframes modalPop {
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .farm-bg {
+            background: linear-gradient(135deg, #166534 0%, #14532d 100%);
+        }
+
+        .news-badge {
+            font-size: 0.75rem;
+            padding: 2px 10px;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-zinc-50 text-zinc-800">
+    <!-- NAVBAR -->
+    <nav class="bg-white border-b border-zinc-200 sticky top-0 z-50">
+        <div class="max-w-screen-xl mx-auto px-6">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-x-3">
+                    <div class="w-11 h-11 bg-emerald-700 rounded-2xl flex items-center justify-center">
+                        <i class="fas fa-seedling text-white text-3xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-3xl tracking-tighter">AgroClima</span>
+                    </div>
+                </div>
+
+                <!-- Menu -->
+                <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
+                    <a href="#noticias" class="hover:text-emerald-700 transition-colors">Notícias</a>
+                    <a href="#plantio" class="hover:text-emerald-700 transition-colors">Melhor Época</a>
+                    <a href="#clima" class="hover:text-emerald-700 transition-colors">Previsão do Clima</a>
+                </div>
+
+                <div class="flex items-center gap-x-3">
+                    <div class="hidden sm:flex items-center bg-zinc-100 rounded-3xl px-4 py-1.5 text-sm">
+                        <i class="fas fa-map-marker-alt text-emerald-600 mr-2"></i>
+                        <span class="font-medium">São Paulo, SP</span>
+                    </div>
+                    <button onclick="showContactModal()"
+                            class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 transition-all text-white text-sm font-semibold rounded-3xl flex items-center gap-x-2">
+                        <i class="fas fa-envelope"></i>
+                        <span class="hidden sm:inline">Receber alertas</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="farm-bg text-white">
+        <div class="max-w-screen-xl mx-auto px-6 pt-16 pb-20">
+            <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-x-2 bg-white/20 backdrop-blur-md px-4 py-1.5 rounded-3xl mb-6 text-sm">
+                    <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                    <span class="font-medium">Atualizado em 08 de junho de 2026</span>
+                </div>
+                
+                <h1 class="text-6xl md:text-7xl font-bold tracking-tighter leading-none title-font mb-6">
+                    Notícias que<br>ajudam você<br>a plantar melhor.
+                </h1>
+                
+                <p class="text-xl text-emerald-100 max-w-md mb-8">
+                    Previsão do clima precisa, calendário de plantio e as melhores recomendações para a sua safra.
+                </p>
+                
+                <div class="flex flex-wrap gap-4">
+                    <a href="#clima" 
+                       class="px-8 py-4 bg-white text-emerald-800 font-semibold rounded-3xl flex items-center gap-x-3 hover:bg-emerald-50 transition-all shadow-lg">
+                        <i class="fas fa-cloud-sun text-xl"></i>
+                        <span>Ver previsão do clima</span>
+                    </a>
+                    <a href="#plantio" 
+                       class="px-8 py-4 border border-white/40 hover:bg-white/10 transition-all font-semibold rounded-3xl flex items-center gap-x-3">
+                        <span>Calendário de plantio</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- NOTÍCIAS EM DESTAQUE -->
+    <section id="noticias" class="max-w-screen-xl mx-auto px-6 pt-16 pb-12">
+        <div class="flex items-end justify-between mb-8">
+            <div>
+                <span class="text-emerald-700 font-semibold tracking-wider text-sm">JORNAL AGROCLIMA</span>
+                <h2 class="text-4xl font-bold tracking-tight">Notícias em destaque</h2>
+            </div>
+            <a href="#" class="hidden md:flex items-center text-emerald-700 font-medium hover:text-emerald-800">
+                Ver todas as notícias <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Notícia 1 -->
+            <div onclick="showNewsModal(0)" class="agro-card bg-white rounded-3xl overflow-hidden border border-zinc-200 cursor-pointer">
+                <img src="https://picsum.photos/id/1018/600/320" class="w-full h-48 object-cover" alt="Plantação de soja">
+                <div class="p-6">
+                    <div class="flex items-center gap-x-2 mb-3">
+                        <span class="news-badge bg-emerald-100 text-emerald-700 font-medium">CLIMA</span>
+                        <span class="text-xs text-zinc-500">05 Jun 2026</span>
+                    </div>
+                    <h3 class="font-semibold text-xl leading-tight mb-3">Chuvas acima da média devem beneficiar plantio de soja no Centro-Oeste</h3>
+                    <p class="text-zinc-600 text-sm line-clamp-3">Meteorologistas preveem volume 30% superior ao normal entre setembro e novembro. Especialistas recomendam antecipar o plantio.</p>
+                    <div class="mt-4 flex items-center text-emerald-700 text-sm font-medium">
+                        Ler notícia completa <i class="fas fa-arrow-right ml-1.5 text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notícia 2 -->
+            <div onclick="showNewsModal(1)" class="agro-card bg-white rounded-3xl overflow-hidden border border-zinc-200 cursor-pointer">
+                <img src="https://picsum.photos/id/201/600/320" class="w-full h-48 object-cover" alt="Trator no campo">
+                <div class="p-6">
+                    <div class="flex items-center gap-x-2 mb-3">
+                        <span class="news-badge bg-amber-100 text-amber-700 font-medium">PLANTIO</span>
+                        <span class="text-xs text-zinc-500">03 Jun 2026</span>
+                    </div>
+                    <h3 class="font-semibold text-xl leading-tight mb-3">Variedades precoces de milho ganham espaço para escapar de geadas</h3>
+                    <p class="text-zinc-600 text-sm line-clamp-3">Com previsão de frio mais intenso em julho, produtores do Sul e Sudeste estão optando por cultivares de ciclo mais curto.</p>
+                    <div class="mt-4 flex items-center text-emerald-700 text-sm font-medium">
+                        Ler notícia completa <i class="fas fa-arrow-right ml-1.5 text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notícia 3 -->
+            <div onclick="showNewsModal(2)" class="agro-card bg-white rounded-3xl overflow-hidden border border-zinc-200 cursor-pointer">
+                <img src="https://picsum.photos/id/251/600/320" class="w-full h-48 object-cover" alt="Campo verde">
+                <div class="p-6">
+                    <div class="flex items-center gap-x-2 mb-3">
+                        <span class="news-badge bg-sky-100 text-sky-700 font-medium">TENDÊNCIA</span>
+                        <span class="text-xs text-zinc-500">01 Jun 2026</span>
+                    </div>
+                    <h3 class="font-semibold text-xl leading-tight mb-3">Safra de trigo 2026 deve crescer 18% no Paraná e Rio Grande do Sul</h3>
+                    <p class="text-zinc-600 text-sm line-clamp-3">Boas condições de plantio no outono e preços atrativos motivam expansão da área cultivada de trigo no Sul do país.</p>
+                    <div class="mt-4 flex items-center text-emerald-700 text-sm font-medium">
+                        Ler notícia completa <i class="fas fa-arrow-right ml-1.5 text-xs"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MELHOR ÉPOCA PARA PLANTIO -->
+    <section id="plantio" class="max-w-screen-xl mx-auto px-6 py-12 bg-white border-y border-zinc-100">
+        <div class="max-w-screen-xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-y-4 mb-10">
+                <div>
+                    <span class="text-emerald-700 font-semibold tracking-wider text-sm">GUIA PRÁTICO 2026</span>
+                    <h2 class="text-4xl font-bold tracking-tight">Melhor época para plantar</h2>
+                </div>
+                <p class="text-zinc-600 max-w-md">Informações baseadas em dados da Embrapa e condições climáticas históricas para o Sudeste e Sul do Brasil.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Soja -->
+                <div onclick="showCropModal(0)" class="agro-card bg-white border border-zinc-200 rounded-3xl p-6 cursor-pointer hover:border-emerald-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-4xl">🌱</div>
+                        <span class="px-3 py-1 text-xs font-semibold bg-emerald-100 text-emerald-700 rounded-2xl">EM ANDAMENTO</span>
+                    </div>
+                    <h3 class="font-bold text-2xl mb-1">Soja</h3>
+                    <p class="text-emerald-700 font-medium mb-4">Setembro – Novembro</p>
+                    
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between"><span class="text-zinc-500">Região principal</span> <span class="font-medium">Centro-Oeste / Sudeste</span></div>
+                        <div class="flex justify-between"><span class="text-zinc-500">Temperatura ideal</span> <span class="font-medium">20–30°C</span></div>
+                    </div>
+                    <div class="mt-5 pt-4 border-t text-xs text-emerald-700 font-medium flex items-center">
+                        Ver recomendações completas <i class="fas fa-chevron-right ml-auto"></i>
+                    </div>
+                </div>
+
+                <!-- Milho -->
+                <div onclick="showCropModal(1)" class="agro-card bg-white border border-zinc-200 rounded-3xl p-6 cursor-pointer hover:border-emerald-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-4xl">🌽</div>
+                        <span class="px-3 py-1 text-xs font-semibold bg-amber-100 text-amber-700 rounded-2xl">1ª SAFRA</span>
+                    </div>
+                    <h3 class="font-bold text-2xl mb-1">Milho</h3>
+                    <p class="text-emerald-700 font-medium mb-4">Agosto – Outubro</p>
+                    
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between"><span class="text-zinc-500">Região principal</span> <span class="font-medium">Todo o Brasil</span></div>
+                        <div class="flex justify-between"><span class="text-zinc-500">Temperatura ideal</span> <span class="font-medium">18–32°C</span></div>
+                    </div>
+                    <div class="mt-5 pt-4 border-t text-xs text-emerald-700 font-medium flex items-center">
+                        Ver recomendações completas <i class="fas fa-chevron-right ml-auto"></i>
+                    </div>
+                </div>
+
+                <!-- Trigo -->
+                <div onclick="showCropModal(2)" class="agro-card bg-white border border-zinc-200 rounded-3xl p-6 cursor-pointer hover:border-emerald-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-4xl">🌾</div>
+                        <span class="px-3 py-1 text-xs font-semibold bg-sky-100 text-sky-700 rounded-2xl">INVERNO</span>
+                    </div>
+                    <h3 class="font-bold text-2xl mb-1">Trigo</h3>
+                    <p class="text-emerald-700 font-medium mb-4">Abril – Julho</p>
+                    
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between"><span class="text-zinc-500">Região principal</span> <span class="font-medium">Sul e Sudeste</span></div>
+                        <div class="flex justify-between"><span class="text-zinc-500">Temperatura ideal</span> <span class="font-medium">12–25°C</span></div>
+                    </div>
+                    <div class="mt-5 pt-4 border-t text-xs text-emerald-700 font-medium flex items-center">
+                        Ver recomendações completas <i class="fas fa-chevron-right ml-auto"></i>
+                    </div>
+                </div>
+
+                <!-- Feijão -->
+                <div onclick="showCropModal(3)" class="agro-card bg-white border border-zinc-200 rounded-3xl p-6 cursor-pointer hover:border-emerald-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-4xl">🫘</div>
+                        <span class="px-3 py-1 text-xs font-semibold bg-violet-100 text-violet-700 rounded-2xl">SAFRINHA</span>
+                    </div>
+                    <h3 class="font-bold text-2xl mb-1">Feijão</h3>
+                    <p class="text-emerald-700 font-medium mb-4">Janeiro – Março</p>
+                    
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between"><span class="text-zinc-500">Região principal</span> <span class="font-medium">Sudeste / Nordeste</span></div>
+                        <div class="flex justify-between"><span class="text-zinc-500">Temperatura ideal</span> <span class="font-medium">20–28°C</span></div>
+                    </div>
+                    <div class="mt-5 pt-4 border-t text-xs text-emerald-700 font-medium flex items-center">
+                        Ver recomendações completas <i class="fas fa-chevron-right ml-auto"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PREVISÃO DO CLIMA -->
+    <section id="clima" class="max-w-screen-xl mx-auto px-6 py-16">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-y-4 mb-8">
+            <div>
+                <span class="text-emerald-700 font-semibold tracking-wider text-sm">METEOROLOGIA AGRO</span>
+                <h2 class="text-4xl font-bold tracking-tight">Previsão para as próximas 4 semanas</h2>
+            </div>
+            <div class="flex items-center gap-x-2 text-sm">
+                <div class="bg-white border border-zinc-200 px-4 py-2 rounded-3xl flex items-center gap-x-2">
+                    <i class="fas fa-sync-alt text-emerald-600"></i>
+                    <span class="font-medium">Atualizado agora</span>
+                </div>
+                <div class="text-xs px-3 py-2 bg-zinc-100 rounded-3xl text-zinc-500">São Paulo / Campinas</div>
+            </div>
+        </div>
+
+        <!-- Alerta importante -->
+        <div class="mb-8 bg-amber-50 border border-amber-200 text-amber-800 px-5 py-4 rounded-3xl flex items-start gap-x-4">
+            <i class="fas fa-exclamation-triangle text-amber-500 mt-1"></i>
+            <div class="text-sm">
+                <strong class="font-semibold">Alerta:</strong> Risco de geada fraca entre os dias 11 e 13 de junho em áreas mais altas do interior de SP e sul de MG. 
+                <span class="font-medium">Proteja mudas e hortaliças sensíveis.</span>
+            </div>
+        </div>
+
+        <!-- Cards das 4 semanas -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Semana 1 -->
+            <div class="weather-card bg-white border border-zinc-200 rounded-3xl p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <div class="font-bold text-lg">Semana 1</div>
+                        <div class="text-sm text-zinc-500">09 – 15 de Junho</div>
+                    </div>
+                    <i class="fas fa-cloud-rain text-3xl text-blue-500"></i>
+                </div>
+                <div class="flex items-baseline gap-x-1 mb-1">
+                    <span class="text-4xl font-bold">18</span>
+                    <span class="text-xl text-zinc-400">– 25°C</span>
+                </div>
+                <div class="text-emerald-700 font-medium mb-4">Chuvoso • 65% de chance</div>
+                
+                <div class="text-xs space-y-1 text-zinc-600 mb-5">
+                    <div class="flex justify-between"><span>Segunda a Quarta</span> <span class="font-medium">Chuva moderada</span></div>
+                    <div class="flex justify-between"><span>Quinta a Domingo</span> <span class="font-medium">Sol e nuvens</span></div>
+                </div>
+                
+                <button onclick="showWeekModal(0)" 
+                        class="w-full py-3 text-sm font-semibold border border-emerald-700 text-emerald-700 hover:bg-emerald-50 transition-colors rounded-2xl">
+                    Ver previsão diária
+                </button>
+            </div>
+
+            <!-- Semana 2 -->
+            <div class="weather-card bg-white border border-zinc-200 rounded-3xl p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <div class="font-bold text-lg">Semana 2</div>
+                        <div class="text-sm text-zinc-500">16 – 22 de Junho</div>
+                    </div>
+                    <i class="fas fa-cloud-sun text-3xl text-amber-500"></i>
+                </div>
+                <div class="flex items-baseline gap-x-1 mb-1">
+                    <span class="text-4xl font-bold">14</span>
+                    <span class="text-xl text-zinc-400">– 23°C</span>
+                </div>
+                <div class="text-emerald-700 font-medium mb-4">Frio seco • 20% de chance</div>
+                
+                <div class="text-xs space-y-1 text-zinc-600 mb-5">
+                    <div class="flex justify-between"><span>Principalmente</span> <span class="font-medium">Sol e frio</span></div>
+                    <div class="flex justify-between"><span>Risco de geada</span> <span class="font-medium text-red-600">11–13 Jun</span></div>
+                </div>
+                
+                <button onclick="showWeekModal(1)" 
+                        class="w-full py-3 text-sm font-semibold border border-emerald-700 text-emerald-700 hover:bg-emerald-50 transition-colors rounded-2xl">
+                    Ver previsão diária
+                </button>
+            </div>
+
+            <!-- Semana 3 -->
+            <div class="weather-card bg-white border border-zinc-200 rounded-3xl p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <div class="font-bold text-lg">Semana 3</div>
+                        <div class="text-sm text-zinc-500">23 – 29 de Junho</div>
+                    </div>
+                    <i class="fas fa-sun text-3xl text-yellow-500"></i>
+                </div>
+                <div class="flex items-baseline gap-x-1 mb-1">
+                    <span class="text-4xl font-bold">16</span>
+                    <span class="text-xl text-zinc-400">– 26°C</span>
+                </div>
+                <div class="text-emerald-700 font-medium mb-4">Ensolarado • 10% de chance</div>
+                
+                <div class="text-xs space-y-1 text-zinc-600 mb-5">
+                    <div class="flex justify-between"><span>Quase toda a semana</span> <span class="font-medium">Céu aberto</span></div>
+                    <div class="flex justify-between"><span>Boa para</span> <span class="font-medium">preparo de solo</span></div>
+                </div>
+                
+                <button onclick="showWeekModal(2)" 
+                        class="w-full py-3 text-sm font-semibold border border-emerald-700 text-emerald-700 hover:bg-emerald-50 transition-colors rounded-2xl">
+                    Ver previsão diária
+                </button>
+            </div>
+
+            <!-- Semana 4 -->
+            <div class="weather-card bg-white border border-zinc-200 rounded-3xl p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <div class="font-bold text-lg">Semana 4</div>
+                        <div class="text-sm text-zinc-500">30 Jun – 06 Jul</div>
+                    </div>
+                    <i class="fas fa-cloud-sun-rain text-3xl text-blue-400"></i>
+                </div>
+                <div class="flex items-baseline gap-x-1 mb-1">
+                    <span class="text-4xl font-bold">15</span>
+                    <span class="text-xl text-zinc-400">– 24°C</span>
+                </div>
+                <div class="text-emerald-700 font-medium mb-4">Chuva leve • 40% de chance</div>
+                
+                <div class="text-xs space-y-1 text-zinc-600 mb-5">
+                    <div class="flex justify-between"><span>Início da semana</span> <span class="font-medium">Nublado</span></div>
+                    <div class="flex justify-between"><span>Final da semana</span> <span class="font-medium">Chuva passageira</span></div>
+                </div>
+                
+                <button onclick="showWeekModal(3)" 
+                        class="w-full py-3 text-sm font-semibold border border-emerald-700 text-emerald-700 hover:bg-emerald-50 transition-colors rounded-2xl">
+                    Ver previsão diária
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-zinc-900 text-zinc-400 py-12">
+        <div class="max-w-screen-xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-y-6">
+                <div class="flex items-center gap-x-3">
+                    <div class="w-9 h-9 bg-emerald-700 rounded-2xl flex items-center justify-center">
+                        <i class="fas fa-seedling text-white"></i>
+                    </div>
+                    <span class="text-white font-semibold text-xl">AgroClima</span>
+                </div>
+                
+                <div class="text-sm text-center md:text-left">
+                    Dados climáticos ilustrativos • Recomendações baseadas em histórico da Embrapa<br>
+                    <span class="text-xs">© 2026 AgroClima — Para fins educacionais e de demonstração</span>
+                </div>
+                
+                <div class="text-xs">
+                    Feito com ❤️ para agricultores
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL DE NOTÍCIAS -->
+    <div id="newsModal" onclick="if (event.target.id === 'newsModal') hideNewsModal()" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-auto">
+            <div class="p-8">
+                <div class="flex justify-between items-start mb-6">
+                    <div id="newsModalBadge" class="news-badge"></div>
+                    <button onclick="hideNewsModal()" class="text-3xl leading-none text-zinc-400 hover:text-zinc-600">×</button>
+                </div>
+                
+                <h3 id="newsModalTitle" class="text-3xl font-bold tracking-tight mb-4"></h3>
+                <div id="newsModalDate" class="text-sm text-zinc-500 mb-6"></div>
+                
+                <div id="newsModalContent" class="prose prose-zinc max-w-none text-[15px] leading-relaxed"></div>
+                
+                <div class="mt-8 pt-6 border-t flex justify-end">
+                    <button onclick="hideNewsModal()" 
+                            class="px-8 py-3 bg-zinc-900 hover:bg-black transition-colors text-white text-sm font-semibold rounded-3xl">
+                        Fechar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CULTURAS -->
+    <div id="cropModal" onclick="if (event.target.id === 'cropModal') hideCropModal()" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" class="bg-white rounded-3xl max-w-lg w-full">
+            <div class="p-8">
+                <div class="flex justify-between items-start">
+                    <div id="cropModalIcon" class="text-6xl mb-4"></div>
+                    <button onclick="hideCropModal()" class="text-3xl leading-none text-zinc-400 hover:text-zinc-600">×</button>
+                </div>
+                
+                <h3 id="cropModalTitle" class="text-3xl font-bold mb-1"></h3>
+                <p id="cropModalPeriod" class="text-emerald-700 font-semibold text-lg mb-6"></p>
+                
+                <div id="cropModalContent" class="space-y-5 text-sm"></div>
+                
+                <div class="mt-8">
+                    <button onclick="hideCropModal()" 
+                            class="w-full py-3.5 bg-emerald-700 hover:bg-emerald-800 transition-colors text-white font-semibold rounded-3xl">
+                        Entendi, obrigado!
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE SEMANA (PREVISÃO DETALHADA) -->
+    <div id="weekModal" onclick="if (event.target.id === 'weekModal') hideWeekModal()" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-auto">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <div id="weekModalTitle" class="font-bold text-2xl"></div>
+                        <div id="weekModalSubtitle" class="text-emerald-700"></div>
+                    </div>
+                    <button onclick="hideWeekModal()" class="text-3xl leading-none text-zinc-400 hover:text-zinc-600">×</button>
+                </div>
+                
+                <div id="weekModalContent" class="space-y-3"></div>
+                
+                <div class="mt-8 text-center">
+                    <button onclick="hideWeekModal()" 
+                            class="px-10 py-3 text-sm font-semibold border border-zinc-300 hover:bg-zinc-50 transition-colors rounded-3xl">
+                        Fechar previsão
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tailwind script
+        function initializeTailwind() {
+            document.documentElement.style.setProperty('--accent', '#166534');
+        }
+        
+        // Dados das notícias
+        const newsData = [
+            {
+                badge: "CLIMA",
+                badgeColor: "bg-emerald-100 text-emerald-700",
+                title: "Chuvas acima da média devem beneficiar plantio de soja no Centro-Oeste",
+                date: "05 de Junho de 2026",
+                content: `
+                    <p class="mb-4">Meteorologistas do Inmet e da Embrapa preveem que o volume de chuvas entre setembro e novembro de 2026 deve ficar cerca de 30% acima da média histórica no Centro-Oeste brasileiro. A notícia é excelente para os produtores de soja.</p>
+                    <p class="mb-4">Segundo o pesquisador da Embrapa Soja, Dr. Carlos Mendes, “as condições atuais indicam uma janela de plantio bastante favorável. Recomendamos que os produtores antecipem o preparo do solo e escolham cultivares de ciclo médio para aproveitar melhor a umidade”.</p>
+                    <p>O plantio antecipado também ajuda a reduzir riscos com pragas e doenças que costumam aparecer no final da safra.</p>
+                `
+            },
+            {
+                badge: "PLANTIO",
+                badgeColor: "bg-amber-100 text-amber-700",
+                title: "Variedades precoces de milho ganham espaço para escapar de geadas",
+                date: "03 de Junho de 2026",
+                content: `
+                    <p class="mb-4">Com a previsão de um inverno mais rigoroso em 2026, muitos produtores do Sul e Sudeste estão migrando para variedades de milho de ciclo mais curto (90 a 110 dias).</p>
+                    <p class="mb-4">A estratégia permite que a cultura escape das geadas mais fortes previstas para julho. Técnicos da Emater-RS alertam que o risco de geada em áreas de altitude pode chegar a 40% nos próximos 60 dias.</p>
+                    <p>Além disso, o plantio de cultivares precoces permite uma segunda safra mais segura de feijão ou trigo.</p>
+                `
+            },
+            {
+                badge: "TENDÊNCIA",
+                badgeColor: "bg-sky-100 text-sky-700",
+                title: "Safra de trigo 2026 deve crescer 18% no Paraná e Rio Grande do Sul",
+                date: "01 de Junho de 2026",
+                content: `
+                    <p class="mb-4">A área plantada de trigo na safra 2026 deve aumentar significativamente no Sul do Brasil. Os preços atrativos e as boas condições de umidade no outono motivaram os produtores a expandir o cultivo.</p>
+                    <p class="mb-4">De acordo com a Conab, a expectativa é de crescimento de 18% na área no Paraná e 12% no Rio Grande do Sul. A produtividade também deve ser elevada graças às chuvas regulares de maio.</p>
+                    <p>Especialistas recomendam atenção redobrada com doenças fúngicas, especialmente a ferrugem da folha, devido à maior umidade.</p>
+                `
+            }
+        ];
+
+        // Dados das culturas
+        const cropsData = [
+            {
+                icon: "🌱",
+                title: "Soja",
+                period: "Setembro a Novembro",
+                content: `
+                    <div class="bg-emerald-50 rounded-2xl p-5 mb-5">
+                        <div class="font-semibold text-emerald-800 mb-2">Condições ideais</div>
+                        <ul class="text-sm space-y-1 text-emerald-700">
+                            <li>• Temperatura do solo acima de 18°C</li>
+                            <li>• Chuvas regulares (acima de 100mm/mês)</li>
+                            <li>• Evitar plantio em solos encharcados</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-semibold mb-2">Dica da safra 2026</div>
+                        <p class="text-sm">Com a previsão de chuvas generosas, antecipe o plantio para o início de setembro nas regiões mais quentes. Use inoculante de alta qualidade.</p>
+                    </div>
+                `
+            },
+            {
+                icon: "🌽",
+                title: "Milho",
+                period: "1ª Safra: Agosto a Outubro",
+                content: `
+                    <div class="bg-amber-50 rounded-2xl p-5 mb-5">
+                        <div class="font-semibold text-amber-800 mb-2">Condições ideais</div>
+                        <ul class="text-sm space-y-1 text-amber-700">
+                            <li>• Temperatura do solo entre 18–32°C</li>
+                            <li>• Boa drenagem</li>
+                            <li>• Evitar geadas no início do ciclo</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-semibold mb-2">Recomendação atual</div>
+                        <p class="text-sm">Escolha variedades precoces se você está no Sul ou Sudeste. O risco de geada em julho é maior que o normal este ano.</p>
+                    </div>
+                `
+            },
+            {
+                icon: "🌾",
+                title: "Trigo",
+                period: "Abril a Julho",
+                content: `
+                    <div class="bg-sky-50 rounded-2xl p-5 mb-5">
+                        <div class="font-semibold text-sky-800 mb-2">Condições ideais</div>
+                        <ul class="text-sm space-y-1 text-sky-700">
+                            <li>• Temperatura entre 12–25°C</li>
+                            <li>• Boa umidade no início do ciclo</li>
+                            <li>• Evitar excesso de chuva na maturação</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-semibold mb-2">Destaque 2026</div>
+                        <p class="text-sm">A safra deste ano está promissora. Muitos produtores estão aumentando a área plantada devido aos preços favoráveis.</p>
+                    </div>
+                `
+            },
+            {
+                icon: "🫘",
+                title: "Feijão",
+                period: "Janeiro a Março (safrinha)",
+                content: `
+                    <div class="bg-violet-50 rounded-2xl p-5 mb-5">
+                        <div class="font-semibold text-violet-800 mb-2">Condições ideais</div>
+                        <ul class="text-sm space-y-1 text-violet-700">
+                            <li>• Temperatura do solo acima de 20°C</li>
+                            <li>• Chuvas moderadas</li>
+                            <li>• Boa luminosidade</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="font-semibold mb-2">Dica importante</div>
+                        <p class="text-sm">O feijão safrinha se beneficia muito do plantio logo após a colheita da soja. Monitore bem a umidade do solo nas próximas semanas.</p>
+                    </div>
+                `
+            }
+        ];
+
+        // Dados das semanas (previsão detalhada)
+        const weeksData = [
+            {
+                title: "Semana 1",
+                subtitle: "09 – 15 de Junho de 2026 • Chuvoso",
+                days: [
+                    { dia: "Ter, 09", temp: "19° / 24°", cond: "Chuva moderada", icon: "fa-cloud-rain", chance: "80%" },
+                    { dia: "Qua, 10", temp: "18° / 23°", cond: "Chuva leve", icon: "fa-cloud-rain", chance: "70%" },
+                    { dia: "Qui, 11", temp: "17° / 25°", cond: "Nublado", icon: "fa-cloud", chance: "40%" },
+                    { dia: "Sex, 12", temp: "16° / 24°", cond: "Sol e nuvens", icon: "fa-cloud-sun", chance: "20%" },
+                    { dia: "Sáb, 13", temp: "15° / 26°", cond: "Ensolarado", icon: "fa-sun", chance: "10%" },
+                    { dia: "Dom, 14", temp: "17° / 25°", cond: "Parcialmente nublado", icon: "fa-cloud-sun", chance: "30%" },
+                    { dia: "Seg, 15", temp: "18° / 24°", cond: "Chuva passageira", icon: "fa-cloud-showers-heavy", chance: "60%" }
+                ]
+            },
+            {
+                title: "Semana 2",
+                subtitle: "16 – 22 de Junho de 2026 • Frio e seco",
+                days: [
+                    { dia: "Ter, 16", temp: "13° / 22°", cond: "Sol forte", icon: "fa-sun", chance: "5%" },
+                    { dia: "Qua, 17", temp: "12° / 21°", cond: "Céu limpo", icon: "fa-sun", chance: "0%" },
+                    { dia: "Qui, 18", temp: "11° / 20°", cond: "Geada fraca possível", icon: "fa-cloud-sun", chance: "15%" },
+                    { dia: "Sex, 19", temp: "10° / 19°", cond: "Frio seco", icon: "fa-sun", chance: "5%" },
+                    { dia: "Sáb, 20", temp: "12° / 22°", cond: "Sol e nuvens", icon: "fa-cloud-sun", chance: "10%" },
+                    { dia: "Dom, 21", temp: "14° / 23°", cond: "Parcialmente nublado", icon: "fa-cloud-sun", chance: "25%" },
+                    { dia: "Seg, 22", temp: "15° / 24°", cond: "Nublado", icon: "fa-cloud", chance: "35%" }
+                ]
+            },
+            {
+                title: "Semana 3",
+                subtitle: "23 – 29 de Junho de 2026 • Ensolarado",
+                days: [
+                    { dia: "Ter, 23", temp: "15° / 25°", cond: "Sol forte", icon: "fa-sun", chance: "5%" },
+                    { dia: "Qua, 24", temp: "16° / 26°", cond: "Céu aberto", icon: "fa-sun", chance: "0%" },
+                    { dia: "Qui, 25", temp: "17° / 27°", cond: "Sol e poucas nuvens", icon: "fa-cloud-sun", chance: "10%" },
+                    { dia: "Sex, 26", temp: "16° / 25°", cond: "Ensolarado", icon: "fa-sun", chance: "5%" },
+                    { dia: "Sáb, 27", temp: "15° / 24°", cond: "Parcialmente nublado", icon: "fa-cloud-sun", chance: "20%" },
+                    { dia: "Dom, 28", temp: "14° / 23°", cond: "Nublado", icon: "fa-cloud", chance: "30%" },
+                    { dia: "Seg, 29", temp: "15° / 24°", cond: "Sol e nuvens", icon: "fa-cloud-sun", chance: "15%" }
+                ]
+            },
+            {
+                title: "Semana 4",
+                subtitle: "30 de Junho – 06 de Julho de 2026",
+                days: [
+                    { dia: "Ter, 30", temp: "14° / 23°", cond: "Nublado", icon: "fa-cloud", chance: "45%" },
+                    { dia: "Qua, 01", temp: "13° / 22°", cond: "Chuva leve", icon: "fa-cloud-rain", chance: "65%" },
+                    { dia: "Qui, 02", temp: "14° / 23°", cond: "Chuva passageira", icon: "fa-cloud-showers-heavy", chance: "55%" },
+                    { dia: "Sex, 03", temp: "15° / 24°", cond: "Nublado", icon: "fa-cloud", chance: "40%" },
+                    { dia: "Sáb, 04", temp: "16° / 25°", cond: "Sol e nuvens", icon: "fa-cloud-sun", chance: "25%" },
+                    { dia: "Dom, 05", temp: "17° / 26°", cond: "Ensolarado", icon: "fa-sun", chance: "10%" },
+                    { dia: "Seg, 06", temp: "16° / 25°", cond: "Parcialmente nublado", icon: "fa-cloud-sun", chance: "20%" }
+                ]
+            }
+        ];
+
+        // Funções dos modais
+        function showNewsModal(index) {
+            const modal = document.getElementById('newsModal');
+            const data = newsData[index];
+            
+            document.getElementById('newsModalBadge').innerHTML = `<span class="${data.badgeColor} px-3 py-1 rounded-2xl text-xs font-semibold">${data.badge}</span>`;
+            document.getElementById('newsModalTitle').textContent = data.title;
+            document.getElementById('newsModalDate').textContent = data.date;
+            document.getElementById('newsModalContent').innerHTML = data.content;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function hideNewsModal() {
+            const modal = document.getElementById('newsModal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        function showCropModal(index) {
+            const modal = document.getElementById('cropModal');
+            const data = cropsData[index];
+            
+            document.getElementById('cropModalIcon').innerHTML = data.icon;
+            document.getElementById('cropModalTitle').textContent = data.title;
+            document.getElementById('cropModalPeriod').textContent = data.period;
+            document.getElementById('cropModalContent').innerHTML = data.content;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function hideCropModal() {
+            const modal = document.getElementById('cropModal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        function showWeekModal(weekIndex) {
+            const modal = document.getElementById('weekModal');
+            const data = weeksData[weekIndex];
+            
+            document.getElementById('weekModalTitle').textContent = data.title;
+            document.getElementById('weekModalSubtitle').textContent = data.subtitle;
+            
+            let html = '';
+            data.days.forEach(day => {
+                html += `
+                    <div class="flex items-center justify-between bg-zinc-50 hover:bg-zinc-100 transition-colors px-5 py-4 rounded-2xl">
+                        <div class="flex items-center gap-x-4">
+                            <i class="fas ${day.icon} text-2xl w-8 text-center text-emerald-600"></i>
+                            <div>
+                                <div class="font-semibold">${day.dia}</div>
+                                <div class="text-xs text-zinc-500">${day.cond}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold text-lg tabular-nums">${day.temp}</div>
+                            <div class="text-xs text-blue-600">${day.chance} chuva</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('weekModalContent').innerHTML = html;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function hideWeekModal() {
+            const modal = document.getElementById('weekModal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        function showContactModal() {
+            alert("Obrigado! Em uma versão real, aqui abriria um formulário para você cadastrar seu e-mail e receber alertas de clima e plantio por região.");
+        }
+
+        // Inicialização
+        function init() {
+            initializeTailwind();
+            
+            // Scroll suave para links do menu
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        e.preventDefault();
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+            
+            // Easter egg: clique no logo volta ao topo
+            const logo = document.querySelector('nav .flex.items-center');
+            if (logo) {
+                logo.style.cursor = 'pointer';
+                logo.addEventListener('click', () => {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }
+            
+            console.log('%c[AgroClima] Site carregado com sucesso!', 'color:#166534');
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
